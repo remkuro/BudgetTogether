@@ -2,10 +2,6 @@ import SwiftUI
 import FirebaseAuth
 import FirebaseFirestore
 
-// Built from the class LoginView (Week 13), with a Log In / Sign Up switch.
-// Signing up also asks for a first name, last name, and username, and saves them
-// as this user's profile at users/<their uid> in Firestore.
-// Needs an image named "logo" in Assets.
 struct LoginView: View {
     @State private var isSigningUp = false
     @State private var email = ""
@@ -16,8 +12,6 @@ struct LoginView: View {
     @State private var alertMessage = ""
     @State private var alertIsPresented = false
 
-    // Firebase requires a password of at least 6 characters.
-    // Signing up also needs all three profile fields.
     var formIsComplete: Bool {
         guard !email.isEmpty && password.count >= 6 else {
             return false
@@ -39,7 +33,7 @@ struct LoginView: View {
                 Text("Log In").tag(false)
                 Text("Sign Up").tag(true)
             }
-            .pickerStyle(.segmented) // Beyond what we've covered: a segmented Picker shows its choices side by side
+            .pickerStyle(.segmented)
 
             if isSigningUp {
                 HStack {
@@ -47,7 +41,6 @@ struct LoginView: View {
                     TextField("Last name", text: $lastName)
                 }
                 TextField("Username", text: $username)
-                    // Beyond what we've covered: these two stop the keyboard from capitalizing or "fixing" what's typed.
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
             }
@@ -77,20 +70,17 @@ struct LoginView: View {
         }
         .textFieldStyle(.roundedBorder)
         .padding()
-        .animation(.default, value: isSigningUp) // the profile fields slide in and out
+        .animation(.default, value: isSigningUp)
         .alert(alertMessage, isPresented: $alertIsPresented) {
             Button("OK") { }
         }
     }
 
-    // Creates the account (which also signs the user in), then saves their profile.
-    // ContentView notices the sign-in and switches to MainTabView on its own.
     func signUp() async {
         do {
             let result = try await Auth.auth().createUser(withEmail: email, password: password)
             let profile = UserProfile(firstName: firstName, lastName: lastName, username: username.lowercased())
-            let data = try Firestore.Encoder().encode(profile) // converts the struct into fields
-            // document(uid) = the document named with the new user's uid, so each user has exactly one profile.
+            let data = try Firestore.Encoder().encode(profile)
             try await Firestore.firestore().collection("users").document(result.user.uid).setData(data)
         } catch {
             print("😡 SIGN-UP ERROR: \(error.localizedDescription)")

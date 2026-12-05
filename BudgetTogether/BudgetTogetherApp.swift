@@ -11,10 +11,8 @@ import GooglePlacesSwift
 
 @main
 struct BudgetTogetherApp: App {
-    // init runs once, when the app launches, before any screen is shown.
     init() {
-        FirebaseApp.configure() // connects this app to the Firebase project, using GoogleService-Info.plist
-        
+        FirebaseApp.configure()
         let _ = PlacesClient.provideAPIKey(Secrets.googleMapsAPIKey)
     }
 

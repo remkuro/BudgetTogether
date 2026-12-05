@@ -7,8 +7,6 @@
 
 import SwiftUI
 
-// The first screen after login: a tab bar along the bottom.
-// Beyond what we've covered: TabView and Tab make the bottom tab bar.
 struct MainTabView: View {
     var body: some View {
         TabView {
@@ -28,10 +26,10 @@ struct MainTabView: View {
                 ProfileView()
             }
         }
-        .tint(.green) // color of the selected tab
+        .tint(.green)
     }
 }
 
 #Preview {
-    MainTabView() // Firebase previews are not reliable: test in the DeviceHub
+    MainTabView()
 }

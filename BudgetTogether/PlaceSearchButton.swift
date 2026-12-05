@@ -3,42 +3,27 @@
 //  BudgetTogether
 //
 //  Created by Melonie Chiu on 12/3/26.
-//
+
 
 
 import SwiftUI
 import GooglePlacesSwift
 import CoreLocation
 
-/// A button that presents a full-screen Google Places autocomplete interface
-/// and returns the selected place via a callback
+// A button that presents a full-screen Google Places autocomplete interface
+// and returns the selected place via a callback
 struct PlaceSearchButton: View {
     
-    // MARK: - Properties
-    
-    /// Text displayed on the button
     let buttonText: String
     
-    /// Callback when a place is successfully selected
     let onPlaceSelected: (PlaceResult) -> Void
     
-    // MARK: - State
-    
-    /// Controls visibility of the autocomplete sheet
     @State private var showAutocomplete = false
     
-    /// Indicates when we're fetching place details
     @State private var isLoading = false
     
-    /// Stores any error message to display
     @State private var errorMessage: String?
     
-    // MARK: - Initialization
-    
-    /// Creates a new PlaceSearchButton
-    /// - Parameters:
-    ///   - buttonText: The text to display on the button (default: "Search for a Place")
-    ///   - onPlaceSelected: Callback that receives the selected PlaceResult
     init(
         _ buttonText: String = "Search for a Place",
         onPlaceSelected: @escaping (PlaceResult) -> Void
@@ -46,8 +31,6 @@ struct PlaceSearchButton: View {
         self.buttonText = buttonText
         self.onPlaceSelected = onPlaceSelected
     }
-    
-    // MARK: - Body
     
     var body: some View {
         Button {
@@ -62,7 +45,6 @@ struct PlaceSearchButton: View {
             }
         }
         .disabled(isLoading)
-        // Attach the Google Places autocomplete modifier
         .placeAutocomplete(
             show: $showAutocomplete,
             onSelection: { suggestion, sessionToken in
@@ -73,7 +55,6 @@ struct PlaceSearchButton: View {
                 print("Places Autocomplete Error: \(error)")
             }
         )
-        // Show error alert if something goes wrong
         .alert("Error", isPresented: .constant(errorMessage != nil)) {
             Button("OK") {
                 errorMessage = nil
@@ -83,12 +64,7 @@ struct PlaceSearchButton: View {
         }
     }
     
-    // MARK: - Private Methods
-    
-    /// Handles the selection of a place from autocomplete
-    /// - Parameters:
-    ///   - suggestion: The autocomplete suggestion selected by the user
-    ///   - token: Session token for billing purposes
+    // Handles the selection of a place from autocomplete
     private func handlePlaceSelection(
         suggestion: AutocompletePlaceSuggestion,
         token: AutocompleteSessionToken
@@ -100,10 +76,7 @@ struct PlaceSearchButton: View {
         }
     }
     
-    /// Fetches full place details from the Places API
-    /// - Parameters:
-    ///   - placeID: The unique identifier of the place
-    ///   - token: Session token to associate with the request
+    // Fetches full place details from the Places API
     private func fetchPlaceDetails(
         placeID: String,
         token: AutocompleteSessionToken
@@ -111,10 +84,9 @@ struct PlaceSearchButton: View {
         let request = FetchPlaceRequest(
             placeID: placeID,
             placeProperties: [
-                .displayName,       // The place's name
-                .formattedAddress,  // Full formatted address
-                .coordinate         // ✅ Request coordinates with .coordinate
-            ],
+                .displayName,
+                .formattedAddress,
+                .coordinate            ],
             sessionToken: token
         )
         
@@ -142,8 +114,6 @@ struct PlaceSearchButton: View {
     }
     
 }
-
-// MARK: - Preview
 
 #Preview {
     PlaceSearchButton { place in

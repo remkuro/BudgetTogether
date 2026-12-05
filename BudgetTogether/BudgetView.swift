@@ -11,23 +11,18 @@ import FirebaseFirestore
 
 struct BudgetView: View {
     @FirestoreQuery(collectionPath: "prices") private var entries: [PriceEntry]
-    // Beyond what we've covered: @AppStorage saves one small value on the device, so the goal is remembered.
     @AppStorage("monthlyGoal") private var monthlyGoal = 0.00
-    
-    // The signed-in user's id ("" if nobody is signed in).
+
     var myUserID: String {
         return Auth.auth().currentUser?.uid ?? ""
     }
     @State private var profile = UserProfile()
-    @State private var showClearConfirmation = false // true while the "are you sure" dialog is showing
+    @State private var showClearConfirmation = false
 
-    // Items THIS user marked "I bought this" that were logged this month.
     var purchasesThisMonth: [PriceEntry] {
         let mine = entries.filter { entry in
-            // Beyond what was covered: Calendar checks whether two dates fall in the same month.
             return entry.postedBy == myUserID && entry.isPurchased && Calendar.current.isDate(entry.dateLogged, equalTo: Date.now, toGranularity: .month)
         }
-        // Beyond what we've covered: .sorted { } returns a new array in the order the curlies describe.
         return mine.sorted { $0.dateLogged > $1.dateLogged }
     }
 
@@ -41,7 +36,6 @@ struct BudgetView: View {
 
     var body: some View {
         NavigationStack {
-            // Beyond what we've covered: Section groups rows in a List or Form under a heading.
             List {
                 Section {
                     VStack(alignment: .leading, spacing: 12) {
@@ -90,13 +84,13 @@ struct BudgetView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("Sign Out") {
-                        signOut() // ContentView sees the change and switches back to LoginView
+                        signOut() 
                     }
                 }
 
             }
             .task {
-                await loadProfile() // runs when the screen appears, so the welcome message has a name to show
+                await loadProfile()
             }
             .confirmationDialog("Clear this month's purchases?", isPresented: $showClearConfirmation, titleVisibility: .visible) {
                 Button("Clear", role: .destructive) {
@@ -123,7 +117,7 @@ struct BudgetView: View {
 
     func clearPurchasesThisMonth() {
         for entry in purchasesThisMonth {
-            var entry = entry // a loop variable is a let, so copy it into a var to change its fields
+            var entry = entry 
             entry.isPurchased = false
             entry.quantityPurchased = nil
             guard let id = entry.id else {

@@ -8,10 +8,9 @@
 import SwiftUI
 import FirebaseFirestore
 
-// One row of the leaderboard. A reusable view, like PriceRowView.
 struct LeaderboardRowView: View {
-    let entry: LeaderboardEntry // passed in from LeaderboardView
-    @State private var username = "" // looked up from users/<uid> once this row appears
+    let entry: LeaderboardEntry
+    @State private var username = ""
 
     var body: some View {
         HStack {
@@ -25,7 +24,6 @@ struct LeaderboardRowView: View {
         }
     }
 
-    // Looks up this uid's username from users/<uid>, so the row shows a name instead of a uid.
     func loadUsername() async {
         guard !entry.uid.isEmpty else { return }
         do {

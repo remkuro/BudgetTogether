@@ -23,7 +23,6 @@ struct PricesView: View {
     @State private var selectedCategory = "All"
     @State private var sortOrder = PriceSort.lowest
 
-    // The signed-in user's id (""  if nobody is signed in). Only this user's own entries may be edited or deleted.
     var myUserID: String {
         return Auth.auth().currentUser?.uid ?? ""
     }
@@ -31,14 +30,14 @@ struct PricesView: View {
     // The entries after the category filter, the search, and the sort.
     var filteredEntries: [PriceEntry] {
         var results = entries
-        results = results.filter { $0.isCopy != true } // hide personal copies made with "Add to My Purchases"
+        results = results.filter { $0.isCopy != true } // this hides personal copies made with "Add to My Purchases"
         if selectedCategory != "All" {
             results = results.filter { $0.categoryName == selectedCategory }
         }
         if !searchText.isEmpty {
             results = results.filter { $0.item.localizedStandardContains(searchText) }
         }
-        // Beyond what was covered: .sorted { } returns a new array in the order the curlies describe.
+   
         switch sortOrder {
         case .lowest:
             return results.sorted { $0.price < $1.price }
@@ -73,7 +72,7 @@ struct PricesView: View {
                     }
                     ForEach(filteredEntries) { entry in
                         NavigationLink {
-                            PriceDetailView(entry: entry, entries: entries) // tap a row → view it, and edit it if it's yours
+                            PriceDetailView(entry: entry, entries: entries)
                         } label: {
                             PriceRowView(entry: entry)
                         }
@@ -97,8 +96,8 @@ struct PricesView: View {
                 }
             }
             .sheet(isPresented: $sheetIsPresented) {
-                NavigationStack { // a sheet needs its own NavigationStack or its toolbar won't show
-                    PriceDetailView(entry: PriceEntry(), entries: entries) // a brand-new, blank price
+                NavigationStack {
+                    PriceDetailView(entry: PriceEntry(), entries: entries) 
                 }
             }
         }

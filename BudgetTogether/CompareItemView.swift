@@ -11,13 +11,11 @@ import FirebaseFirestore
 
 // Every store's price for one item, cheapest first.
 struct CompareItemView: View {
-    let itemName: String // passed in from CompareView
-    // old: @Query private var entries: [PriceEntry] (SwiftData)
+    let itemName: String 
     @FirestoreQuery(collectionPath: "prices") private var entries: [PriceEntry]
 
     var matches: [PriceEntry] {
         let sameItem = entries.filter { $0.item.capitalized == itemName && $0.isCopy != true }
-        // Beyond what we've covered: .sorted { } returns a new array in the order the curlies describe.
         return sameItem.sorted { $0.price < $1.price }
     }
 

@@ -11,24 +11,20 @@ import MapKit
 import FirebaseAuth
 import FirebaseFirestore
 
-// Add a new price or edit one. Built like DetailView in FriendsGiving (Week 11).
 struct PriceDetailView: View {
-    // "let" can't have its properties changed in saveData() below — it needs to be @State var).
-    @State var entry: PriceEntry // passed in: a price to edit, or a blank PriceEntry() to fill in
-    let entries: [PriceEntry] // passed in from PricesView: every price saved so far, used to look up a store's location
+    @State var entry: PriceEntry
+    let entries: [PriceEntry]
     @State private var storeName = ""
     @State private var priceText = ""
     @State private var quantityText = ""
-    @State private var cameraPosition: MapCameraPosition = .automatic // Part 6: the part of the world the map shows
-    @State private var postedByUsername = "" // looked up from users/<postedBy> once this screen appears
+    @State private var cameraPosition: MapCameraPosition = .automatic
+    @State private var postedByUsername = ""
     @Environment(\.dismiss) private var dismiss
 
-    // True for a brand-new entry (no id yet) or one this signed-in user posted. False means "view only."
     var canEdit: Bool {
         return entry.id == nil || entry.postedBy == (Auth.auth().currentUser?.uid ?? "")
     }
 
-    // Every store name already saved on a price, with no duplicates, in alphabetical order.
     var storeNames: [String] {
         var names: [String] = []
         for entry in entries {
@@ -41,7 +37,6 @@ struct PriceDetailView: View {
 
     var body: some View {
         Form {
-            // Beyond what we've covered: Section groups rows in a Form under a heading.
             Section("Item") {
                 TextField("e.g. Eggs", text: $entry.item)
                     .disabled(!canEdit)
@@ -65,7 +60,6 @@ struct PriceDetailView: View {
                 }
                 .disabled(!canEdit)
                 .onChange(of: entry.storeName) {
-                    // Find a saved price that already used this store name, and copy its location.
                     guard let match = entries.first(where: { $0.storeName == entry.storeName }) else {
                         return
                     }
@@ -77,7 +71,7 @@ struct PriceDetailView: View {
                 HStack {
                     Text("$")
                     TextField("0.00", text: $priceText)
-                        .keyboardType(.decimalPad) // like .numberPad, but with a decimal point
+                        .keyboardType(.decimalPad) 
                         .disabled(!canEdit)
                 }
                 TextField("Unit (e.g. per lb, each, dozen)", text: $entry.unit)
@@ -93,18 +87,16 @@ struct PriceDetailView: View {
                 }
             }
             
-            // Part 6: the store name comes from a place search, not from typing
             Section("Location") {
                 HStack {
                     Text(entry.storeName.isEmpty ? "none yet" : entry.storeName)
                     Spacer()
                     PlaceSearchButton("Find") { place in
-                        // This closure runs after the user picks a place. Copy what we need into the entry.
                         entry.storeName = place.name
                         entry.address = place.address
                         entry.latitude = place.latitude
                         entry.longitude = place.longitude
-                        storeName = place.name // keep the Picker's selection in sync with the picked place
+                        storeName = place.name
                         showOnMap()
                     }
                     .buttonStyle(.glassProminent)
@@ -136,12 +128,8 @@ struct PriceDetailView: View {
                 }
             }
         }
-        // viewing someone else's price: every field shown, none of them editable.
-        // Disabling each control individually (instead of .disabled() on the whole Form) keeps the Form scrollable.
         .navigationTitle(entry.item.isEmpty ? "New Price" : entry.item)
         .onAppear {
-            // Copy the entry's saved values into the editable fields.
-            // A new, blank entry keeps this screen's starting values instead.
             guard !entry.item.isEmpty else {
                 return
             }
@@ -153,7 +141,7 @@ struct PriceDetailView: View {
         .task(id: entry.postedBy) {
             await loadPostedByUsername()
         }
-        .navigationBarBackButtonHidden() // we supply our own Cancel and checkmark buttons
+        .navigationBarBackButtonHidden()
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
                 Button(role: .cancel) {
@@ -185,17 +173,17 @@ struct PriceDetailView: View {
         entry.price = price
         entry.quantityPurchased = entry.isPurchased ? Int(quantityText) : nil
         if entry.id == nil {
-            entry.postedBy = Auth.auth().currentUser?.uid ?? "" // only stamp this once, when the entry is first created
+            entry.postedBy = Auth.auth().currentUser?.uid ?? ""
         }
         Task {
             do {
                 let prices = Firestore.firestore().collection("prices")
-                var document = prices.document()  // a new document with a new, random id (used for a new entry)
+                var document = prices.document()
                 if let id = entry.id {
-                    document = prices.document(id) // this entry was saved before, so use its existing document
+                    document = prices.document(id)
                 }
-                let data = try Firestore.Encoder().encode(entry) // convert the PriceEntry struct into fields Firestore can store
-                try await document.setData(data) // send it to Firestore and wait for the server to confirm
+                let data = try Firestore.Encoder().encode(entry)
+                try await document.setData(data)
                 dismiss()
             } catch {
                 print("😡 ERROR: Could not save \(entry.item). \(error.localizedDescription)")
@@ -207,12 +195,12 @@ struct PriceDetailView: View {
     // A copy is needed because Security Rules only let the original poster edit their own entry.
     func addToMyPurchases() {
         var copy = entry
-        copy.id = nil // nil means "create a new document" instead of overwriting the original poster's entry
+        copy.id = nil
         copy.postedBy = Auth.auth().currentUser?.uid ?? ""
         copy.isPurchased = true
         copy.quantityPurchased = 1
-        copy.dateLogged = Date.now // so it counts toward this month's budget
-        copy.isCopy = true // so the Prices tab can hide this personal copy
+        copy.dateLogged = Date.now
+        copy.isCopy = true
         Task {
             do {
                 let data = try Firestore.Encoder().encode(copy)
@@ -224,7 +212,6 @@ struct PriceDetailView: View {
         }
     }
 
-    // Part 6: point the map at the store, showing about 750 meters around it
     func showOnMap() {
         cameraPosition = .region(MKCoordinateRegion(center: entry.coordinate, latitudinalMeters: 750, longitudinalMeters: 750))
     }

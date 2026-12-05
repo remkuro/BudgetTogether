@@ -11,12 +11,11 @@ import FirebaseFirestore
 struct LeaderboardView: View {
     @FirestoreQuery(collectionPath: "prices") private var entries: [PriceEntry]
 
-    // How many prices each uid has posted, highest count first.
     var leaderboard: [LeaderboardEntry] {
         var counts: [String: Int] = [:]
         for entry in entries {
-            guard !entry.postedBy.isEmpty else { continue } // no real user to credit this entry to
-            guard entry.isCopy != true else { continue } // a personal copy isn't a new price log
+            guard !entry.postedBy.isEmpty else { continue }
+            guard entry.isCopy != true else { continue }
             counts[entry.postedBy] = (counts[entry.postedBy] ?? 0) + 1
         }
         return counts.map { uid, count in

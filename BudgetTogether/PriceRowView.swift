@@ -8,12 +8,11 @@
 
 import SwiftUI
 import FirebaseFirestore
-// old: import SwiftData (not needed — this row doesn't talk to the database at all)
 
 // One row in the Prices list. A reusable view.
 struct PriceRowView: View {
-    let entry: PriceEntry // passed in from PricesView
-    @State private var postedByUsername = "" // looked up from users/<postedBy> once this row appears
+    let entry: PriceEntry 
+    @State private var postedByUsername = ""
 
     var body: some View {
         HStack {

@@ -9,15 +9,14 @@
 import SwiftUI
 import FirebaseFirestore
 
-// Every item that has a price, with the lowest price found for it.
+
 struct CompareView: View {
     @FirestoreQuery(collectionPath: "prices") private var entries: [PriceEntry]
 
-    // Each item name once. Capitalized so "eggs" and "Eggs" count as the same item.
     var itemNames: [String] {
         var names: [String] = []
         for entry in entries {
-            guard entry.isCopy != true else { continue } // hide personal copies made with "Add to My Purchases"
+            guard entry.isCopy != true else { continue } 
             let name = entry.item.capitalized
             if !names.contains(name) {
                 names.append(name)
