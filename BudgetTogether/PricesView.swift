@@ -17,7 +17,6 @@ struct PricesView: View {
         case newest = "Newest"
     }
 
-    // old: @Query private var entries: [PriceEntry] and @Environment(\.modelContext) private var modelContext (SwiftData)
     @FirestoreQuery(collectionPath: "prices") private var entries: [PriceEntry]
     @State private var sheetIsPresented = false
     @State private var searchText = ""
@@ -121,6 +120,5 @@ struct PricesView: View {
 }
 
 #Preview {
-    // old: .modelContainer(PriceEntry.preview) (SwiftData sample container)
     PricesView()
 }

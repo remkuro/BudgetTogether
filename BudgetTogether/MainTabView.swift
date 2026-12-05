@@ -8,7 +8,6 @@
 import SwiftUI
 
 // The first screen after login: a tab bar along the bottom.
-// ContentView (the Firebase "front door" from Week 13) shows this in place of ListView().
 // Beyond what we've covered: TabView and Tab make the bottom tab bar.
 struct MainTabView: View {
     var body: some View {

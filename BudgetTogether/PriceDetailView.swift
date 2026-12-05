@@ -13,7 +13,6 @@ import FirebaseFirestore
 
 // Add a new price or edit one. Built like DetailView in FriendsGiving (Week 11).
 struct PriceDetailView: View {
-    // old: let entry: PriceEntry (worked for SwiftData, but PriceEntry is a struct, so a
     // "let" can't have its properties changed in saveData() below — it needs to be @State var).
     @State var entry: PriceEntry // passed in: a price to edit, or a blank PriceEntry() to fill in
     let entries: [PriceEntry] // passed in from PricesView: every price saved so far, used to look up a store's location
@@ -22,7 +21,6 @@ struct PriceDetailView: View {
     @State private var quantityText = ""
     @State private var cameraPosition: MapCameraPosition = .automatic // Part 6: the part of the world the map shows
     @State private var postedByUsername = "" // looked up from users/<postedBy> once this screen appears
-    // old: @Environment(\.modelContext) private var modelContext (SwiftData's "desk" — not needed for Firestore)
     @Environment(\.dismiss) private var dismiss
 
     // True for a brand-new entry (no id yet) or one this signed-in user posted. False means "view only."
@@ -226,7 +224,7 @@ struct PriceDetailView: View {
         }
     }
 
-    // Part 6: point the map at the team's university, showing about 750 meters around it
+    // Part 6: point the map at the store, showing about 750 meters around it
     func showOnMap() {
         cameraPosition = .region(MKCoordinateRegion(center: entry.coordinate, latitudinalMeters: 750, longitudinalMeters: 750))
     }

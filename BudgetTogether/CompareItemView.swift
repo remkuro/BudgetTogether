@@ -69,5 +69,4 @@ struct CompareItemView: View {
     NavigationStack {
         CompareItemView(itemName: "Eggs")
     }
-    // old: .modelContainer(PriceEntry.preview) (SwiftData sample container)
 }

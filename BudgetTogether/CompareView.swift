@@ -11,7 +11,6 @@ import FirebaseFirestore
 
 // Every item that has a price, with the lowest price found for it.
 struct CompareView: View {
-    // old: @Query(sort: \PriceEntry.item) private var entries: [PriceEntry] (SwiftData)
     @FirestoreQuery(collectionPath: "prices") private var entries: [PriceEntry]
 
     // Each item name once. Capitalized so "eggs" and "Eggs" count as the same item.
@@ -70,6 +69,5 @@ struct CompareView: View {
 }
 
 #Preview {
-    // old: .modelContainer(PriceEntry.preview) (SwiftData sample container)
     CompareView()
 }

@@ -46,7 +46,6 @@ enum FoodCategory: String, CaseIterable {
 }
 
 // One PriceEntry = one "document" in the Firestore collection named "prices".
-// Like Team in Week 13: a struct that is Codable (Firestore can save it) and Identifiable (ForEach can tell entries apart).
 // Every document in "prices" must match this struct.
 struct PriceEntry: Codable, Identifiable {
     @DocumentID var id: String? // Firestore fills this in. nil until the entry is saved.

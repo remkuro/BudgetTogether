@@ -10,7 +10,7 @@ import SwiftUI
 import FirebaseFirestore
 // old: import SwiftData (not needed — this row doesn't talk to the database at all)
 
-// One row in the Prices list. A reusable view, like CardView in Week 11.
+// One row in the Prices list. A reusable view.
 struct PriceRowView: View {
     let entry: PriceEntry // passed in from PricesView
     @State private var postedByUsername = "" // looked up from users/<postedBy> once this row appears
@@ -75,5 +75,4 @@ struct PriceRowView: View {
 #Preview {
     PriceRowView(entry: PriceEntry(item: "Chicken Thighs", storeName: "Stop & Shop", categoryName: FoodCategory.meatSeafood.rawValue, price: 2.99, unit: "per lb", isOnSale: true))
         .padding()
-    // old: .modelContainer(for: PriceEntry.self, inMemory: true) (SwiftData preview container)
 }
